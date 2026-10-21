@@ -82,11 +82,11 @@ class _SplashScreenState extends State<SplashScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Emblème cercle avec logo officiel ChopChop
+                    // Emblème cercle avec logo officiel ChopChop (icône seule sans le nom)
                     Container(
                       width: 120,
                       height: 120,
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
@@ -100,7 +100,7 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                       child: ClipOval(
                         child: Image.asset(
-                          'assets/logo_chopchop.png',
+                          'assets/logo_icon.png',
                           fit: BoxFit.contain,
                           errorBuilder: (_, __, ___) => const Icon(
                             Icons.restaurant_rounded,

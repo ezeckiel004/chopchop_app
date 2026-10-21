@@ -9,6 +9,7 @@ class RestaurantState extends Equatable {
   final int activeOrdersCount;
   final double averageRating;
   final String activeTemplateId;
+  final bool isOpen;
 
   const RestaurantState({
     this.currentRestaurant,
@@ -17,6 +18,7 @@ class RestaurantState extends Equatable {
     this.activeOrdersCount = 6,
     this.averageRating = 4.8,
     this.activeTemplateId = 'modern-bistro',
+    this.isOpen = true,
   });
 
   RestaurantState copyWith({
@@ -26,6 +28,7 @@ class RestaurantState extends Equatable {
     int? activeOrdersCount,
     double? averageRating,
     String? activeTemplateId,
+    bool? isOpen,
   }) {
     return RestaurantState(
       currentRestaurant: currentRestaurant ?? this.currentRestaurant,
@@ -34,6 +37,7 @@ class RestaurantState extends Equatable {
       activeOrdersCount: activeOrdersCount ?? this.activeOrdersCount,
       averageRating: averageRating ?? this.averageRating,
       activeTemplateId: activeTemplateId ?? this.activeTemplateId,
+      isOpen: isOpen ?? this.isOpen,
     );
   }
 
@@ -45,5 +49,6 @@ class RestaurantState extends Equatable {
         activeOrdersCount,
         averageRating,
         activeTemplateId,
+        isOpen,
       ];
 }

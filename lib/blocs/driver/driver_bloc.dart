@@ -12,10 +12,21 @@ class DriverBloc extends Bloc<DriverEvent, DriverState> {
     on<CompleteDeliveryEvent>(_onCompleteDelivery);
     on<ReturnCashToRestaurantEvent>(_onReturnCash);
     on<UpdateDeliveryStep>(_onUpdateStep);
+    on<ToggleDriverOnlineStatusEvent>(_onToggleOnline);
+    on<RequestDriverPayoutEvent>(_onRequestPayout);
   }
 
   void _onLoad(LoadDriverMissionsEvent event, Emitter<DriverState> emit) {
     emit(state);
+  }
+
+  void _onToggleOnline(ToggleDriverOnlineStatusEvent event, Emitter<DriverState> emit) {
+    emit(state.copyWith(isOnline: !state.isOnline));
+  }
+
+  void _onRequestPayout(RequestDriverPayoutEvent event, Emitter<DriverState> emit) {
+    final newBalance = state.todayEarnings >= event.amount ? state.todayEarnings - event.amount : 0.0;
+    emit(state.copyWith(todayEarnings: newBalance));
   }
 
   void _onAccept(AcceptMissionEvent event, Emitter<DriverState> emit) {

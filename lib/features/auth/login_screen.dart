@@ -6,8 +6,8 @@ import '../../data/models/user_model.dart';
 import '../../blocs/auth/auth_bloc.dart';
 import '../../blocs/auth/auth_event.dart';
 import '../home/main_navigation_shell.dart';
-import '../restaurant_dashboard/restaurant_dashboard_screen.dart';
-import '../driver/driver_dashboard_screen.dart';
+import '../restaurant_dashboard/restaurant_navigation_shell.dart';
+import '../driver/driver_navigation_shell.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -35,10 +35,10 @@ class _LoginScreenState extends State<LoginScreen> {
     switch (_selectedRole) {
       case UserRole.manager:
       case UserRole.staff:
-        targetScreen = const RestaurantDashboardScreen();
+        targetScreen = const RestaurantNavigationShell();
         break;
       case UserRole.driver:
-        targetScreen = const DriverDashboardScreen();
+        targetScreen = const DriverNavigationShell();
         break;
       case UserRole.client:
         targetScreen = const MainNavigationShell();
@@ -65,7 +65,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Container(
                 width: 64,
                 height: 64,
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
@@ -80,7 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(14),
                   child: Image.asset(
-                    'assets/logo_chopchop.png',
+                    'assets/logo_icon.png',
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => const Icon(Icons.restaurant_rounded, color: AppColors.primary, size: 32),
                   ),

@@ -43,3 +43,5 @@ class SettleCashDeliveryEvent extends RestaurantEvent {
   @override
   List<Object?> get props => [orderId];
 }
+
+class ToggleRestaurantOpenStatusEvent extends RestaurantEvent {}

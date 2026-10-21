@@ -7,6 +7,7 @@ class DriverState extends Equatable {
   final int todayDeliveriesCount;
   final double dailyGoal;
   final double totalCashToReturn; // Somme des prix des mets encaissés en espèces à reverser aux restaurants
+  final bool isOnline;
 
   const DriverState({
     this.missions = const [],
@@ -14,6 +15,7 @@ class DriverState extends Equatable {
     this.todayDeliveriesCount = 7,
     this.dailyGoal = 25000.0,
     this.totalCashToReturn = 8600.0,
+    this.isOnline = true,
   });
 
   DeliveryMissionModel? get activeMission {
@@ -30,6 +32,7 @@ class DriverState extends Equatable {
     int? todayDeliveriesCount,
     double? dailyGoal,
     double? totalCashToReturn,
+    bool? isOnline,
   }) {
     return DriverState(
       missions: missions ?? this.missions,
@@ -37,9 +40,10 @@ class DriverState extends Equatable {
       todayDeliveriesCount: todayDeliveriesCount ?? this.todayDeliveriesCount,
       dailyGoal: dailyGoal ?? this.dailyGoal,
       totalCashToReturn: totalCashToReturn ?? this.totalCashToReturn,
+      isOnline: isOnline ?? this.isOnline,
     );
   }
 
   @override
-  List<Object?> get props => [missions, todayEarnings, todayDeliveriesCount, dailyGoal, totalCashToReturn];
+  List<Object?> get props => [missions, todayEarnings, todayDeliveriesCount, dailyGoal, totalCashToReturn, isOnline];
 }

@@ -9,9 +9,9 @@ import '../../core/animations/scale_tap.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/user_model.dart';
 import '../auth/login_screen.dart';
-import '../driver/driver_dashboard_screen.dart';
+import '../driver/driver_navigation_shell.dart';
 import '../reservation/reservation_screen.dart';
-import '../restaurant_dashboard/restaurant_dashboard_screen.dart';
+import '../restaurant_dashboard/restaurant_navigation_shell.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -234,7 +234,7 @@ class ProfileScreen extends StatelessWidget {
                               context.read<AuthBloc>().add(SwitchRole(UserRole.manager));
                               Navigator.push(
                                 context,
-                                FadeSlidePageRoute(page: const RestaurantDashboardScreen()),
+                                FadeSlidePageRoute(page: const RestaurantNavigationShell()),
                               );
                             },
                           ),
@@ -247,7 +247,7 @@ class ProfileScreen extends StatelessWidget {
                               context.read<AuthBloc>().add(SwitchRole(UserRole.driver));
                               Navigator.push(
                                 context,
-                                FadeSlidePageRoute(page: const DriverDashboardScreen()),
+                                FadeSlidePageRoute(page: const DriverNavigationShell()),
                               );
                             },
                           ),

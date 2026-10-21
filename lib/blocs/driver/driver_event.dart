@@ -56,3 +56,18 @@ class UpdateDeliveryStep extends DriverEvent {
   @override
   List<Object?> get props => [missionId, step];
 }
+
+class ToggleDriverOnlineStatusEvent extends DriverEvent {}
+
+class RequestDriverPayoutEvent extends DriverEvent {
+  final double amount;
+  final String method;
+  final String phone;
+  const RequestDriverPayoutEvent({
+    required this.amount,
+    required this.method,
+    required this.phone,
+  });
+  @override
+  List<Object?> get props => [amount, method, phone];
+}

@@ -28,6 +28,21 @@ class CancelReservationEvent extends ReservationEvent {
   List<Object?> get props => [id];
 }
 
+class ConfirmReservationEvent extends ReservationEvent {
+  final String id;
+  const ConfirmReservationEvent(this.id);
+  @override
+  List<Object?> get props => [id];
+}
+
+class UpdateReservationStatusEvent extends ReservationEvent {
+  final String id;
+  final ReservationStatus status;
+  const UpdateReservationStatusEvent(this.id, this.status);
+  @override
+  List<Object?> get props => [id, status];
+}
+
 // State
 class ReservationState extends Equatable {
   final List<ReservationModel> reservations;
@@ -64,6 +79,18 @@ class ReservationBloc extends Bloc<ReservationEvent, ReservationState> {
     on<CancelReservationEvent>((event, emit) {
       final updated = state.reservations
           .map((r) => r.id == event.id ? r.copyWith(status: ReservationStatus.cancelled) : r)
+          .toList();
+      emit(state.copyWith(reservations: updated));
+    });
+    on<ConfirmReservationEvent>((event, emit) {
+      final updated = state.reservations
+          .map((r) => r.id == event.id ? r.copyWith(status: ReservationStatus.confirmed) : r)
+          .toList();
+      emit(state.copyWith(reservations: updated));
+    });
+    on<UpdateReservationStatusEvent>((event, emit) {
+      final updated = state.reservations
+          .map((r) => r.id == event.id ? r.copyWith(status: event.status) : r)
           .toList();
       emit(state.copyWith(reservations: updated));
     });

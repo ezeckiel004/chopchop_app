@@ -16,10 +16,15 @@ class RestaurantBloc extends Bloc<RestaurantEvent, RestaurantState> {
     on<DeleteDishEvent>(_onDeleteDish);
     on<UpdateRestaurantTemplateEvent>(_onUpdateTemplate);
     on<SettleCashDeliveryEvent>(_onSettleCash);
+    on<ToggleRestaurantOpenStatusEvent>(_onToggleOpenStatus);
   }
 
   void _onLoad(LoadRestaurantDataEvent event, Emitter<RestaurantState> emit) {
     emit(state);
+  }
+
+  void _onToggleOpenStatus(ToggleRestaurantOpenStatusEvent event, Emitter<RestaurantState> emit) {
+    emit(state.copyWith(isOpen: !state.isOpen));
   }
 
   void _onToggleAvailability(ToggleDishAvailabilityEvent event, Emitter<RestaurantState> emit) {
