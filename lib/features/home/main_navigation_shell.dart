@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../core/animations/animated_tab_stack.dart';
 import '../../core/widgets/custom_bottom_nav.dart';
 import '../../blocs/cart/cart_bloc.dart';
 import '../../blocs/cart/cart_state.dart';
@@ -44,7 +45,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(
+      body: AnimatedTabStack(
         index: _currentIndex,
         children: _screens,
       ),

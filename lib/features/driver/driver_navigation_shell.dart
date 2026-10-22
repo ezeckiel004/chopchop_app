@@ -6,6 +6,7 @@ import '../../blocs/auth/auth_event.dart';
 import '../../blocs/driver/driver_bloc.dart';
 import '../../blocs/driver/driver_event.dart';
 import '../../blocs/driver/driver_state.dart';
+import '../../core/animations/animated_tab_stack.dart';
 import '../../core/animations/page_transitions.dart';
 import '../../core/animations/scale_tap.dart';
 import '../../core/theme/app_colors.dart';
@@ -169,7 +170,7 @@ class _DriverNavigationShellState extends State<DriverNavigationShell> {
               ),
             ],
           ),
-          body: IndexedStack(
+          body: AnimatedTabStack(
             index: _currentIndex,
             children: _screens,
           ),

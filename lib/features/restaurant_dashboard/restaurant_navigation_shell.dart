@@ -10,6 +10,7 @@ import '../../blocs/reservation/reservation_bloc.dart';
 import '../../blocs/restaurant/restaurant_bloc.dart';
 import '../../blocs/restaurant/restaurant_event.dart';
 import '../../blocs/restaurant/restaurant_state.dart';
+import '../../core/animations/animated_tab_stack.dart';
 import '../../core/animations/page_transitions.dart';
 import '../../core/animations/scale_tap.dart';
 import '../../core/theme/app_colors.dart';
@@ -204,7 +205,7 @@ class _RestaurantNavigationShellState extends State<RestaurantNavigationShell> {
                           ),
                         ],
                       ),
-                      body: IndexedStack(
+                      body: AnimatedTabStack(
                         index: safeIndex,
                         children: screens,
                       ),
