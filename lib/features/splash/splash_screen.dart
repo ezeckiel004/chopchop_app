@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:animated_text_kit/animated_text_kit.dart';
+import '../../core/animations/page_transitions.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/chopchop_logo_icon.dart';
 import '../onboarding/onboarding_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -11,43 +12,75 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
+class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
+  late AnimationController _entranceController;
+  late AnimationController _pulseController;
+  late AnimationController _progressController;
+
   late Animation<double> _scaleAnimation;
   late Animation<double> _fadeAnimation;
-  Timer? _timer;
+  late Animation<double> _textFadeAnimation;
+  late Animation<double> _pulseAnimation;
+  late Animation<double> _progressAnimation;
+
+  Timer? _navTimer;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
+
+    // 1. Entrance animation (scale + fade)
+    _entranceController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
+      duration: const Duration(milliseconds: 1200),
     );
 
-    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+    _scaleAnimation = Tween<double>(begin: 0.6, end: 1.0).animate(
+      CurvedAnimation(parent: _entranceController, curve: Curves.easeOutBack),
     );
 
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeIn),
+      CurvedAnimation(
+        parent: _entranceController,
+        curve: const Interval(0.0, 0.65, curve: Curves.easeIn),
+      ),
     );
 
-    _controller.forward();
+    _textFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _entranceController,
+        curve: const Interval(0.4, 1.0, curve: Curves.easeOut),
+      ),
+    );
 
-    // Navigate to Onboarding after animation
-    _timer = Timer(const Duration(milliseconds: 2800), () {
+    // 2. Pulse aura animation
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
+    )..repeat(reverse: true);
+
+    _pulseAnimation = Tween<double>(begin: 1.0, end: 1.15).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+    );
+
+    // 3. Smooth progress bar animation
+    _progressController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    );
+
+    _progressAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _progressController, curve: Curves.easeInOutCubic),
+    );
+
+    _entranceController.forward();
+    _progressController.forward();
+
+    // Navigate to Onboarding
+    _navTimer = Timer(const Duration(milliseconds: 2900), () {
       if (mounted) {
         Navigator.of(context).pushReplacement(
-          PageRouteBuilder(
-            pageBuilder: (_, __, ___) => const OnboardingScreen(),
-            transitionsBuilder: (_, animation, __, child) => FadeTransition(
-              opacity: animation,
-              child: child,
-            ),
-            transitionDuration: const Duration(milliseconds: 400),
-          ),
+          FadeSlidePageRoute(page: const OnboardingScreen()),
         );
       }
     });
@@ -55,8 +88,10 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   void dispose() {
-    _timer?.cancel();
-    _controller.dispose();
+    _navTimer?.cancel();
+    _entranceController.dispose();
+    _pulseController.dispose();
+    _progressController.dispose();
     super.dispose();
   }
 
@@ -66,87 +101,185 @@ class _SplashScreenState extends State<SplashScreen>
       backgroundColor: AppColors.primary,
       body: Stack(
         children: [
-          // Decorative organic floral/leaf shapes in corners (CustomPainter)
+          // Background subtle organic shapes
           Positioned.fill(
             child: CustomPaint(
               painter: _OrganicBackgroundPainter(),
             ),
           ),
 
-          // Centered Logo & Brand
+          // Ambient Glow Circle
           Center(
-            child: FadeTransition(
-              opacity: _fadeAnimation,
-              child: ScaleTransition(
-                scale: _scaleAnimation,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Emblème cercle avec logo officiel ChopChop (icône seule sans le nom)
-                    Container(
-                      width: 120,
-                      height: 120,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.15),
-                            blurRadius: 24,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      child: ClipOval(
-                        child: Image.asset(
-                          'assets/logo_icon.png',
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => const Icon(
-                            Icons.restaurant_rounded,
-                            size: 58,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    const Text(
-                      'CHOPCHOP',
-                      style: TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                        letterSpacing: 2.5,
-                      ),
-                    ),
-                  ],
+            child: ScaleTransition(
+              scale: _pulseAnimation,
+              child: Container(
+                width: 220,
+                height: 220,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      Colors.white.withOpacity(0.18),
+                      Colors.white.withOpacity(0.0),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
 
-          // Bottom Tagline
-          Positioned(
-            bottom: 48,
-            left: 20,
-            right: 20,
-            child: Center(
-              child: AnimatedTextKit(
-                animatedTexts: [
-                  TypewriterAnimatedText(
-                    'Food & Grocery Delivery',
-                    textStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                      letterSpacing: 0.5,
+          // Main Centered Content
+          Center(
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Logo Emblem with Knife & Lightning Flash
+                  ScaleTransition(
+                    scale: _scaleAnimation,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Soft glow under circle
+                        Container(
+                          width: 130,
+                          height: 130,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.20),
+                                blurRadius: 28,
+                                offset: const Offset(0, 10),
+                              ),
+                              BoxShadow(
+                                color: const Color(0xFFFFB800).withOpacity(0.35),
+                                blurRadius: 20,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Clean White Circular Emblem with Knife & Flash
+                        Container(
+                          width: 124,
+                          height: 124,
+                          padding: const EdgeInsets.all(18),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.9),
+                              width: 3,
+                            ),
+                          ),
+                          child: const Center(
+                            child: ChopChopLogoIcon(size: 80),
+                          ),
+                        ),
+                      ],
                     ),
-                    speed: const Duration(milliseconds: 60),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Brand Name: CHOPCHOP
+                  FadeTransition(
+                    opacity: _textFadeAnimation,
+                    child: Column(
+                      children: [
+                        const Text(
+                          'CHOPCHOP',
+                          style: TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: 3.5,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black26,
+                                blurRadius: 10,
+                                offset: Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.16),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            'FOOD & GROCERY DELIVERY',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white.withOpacity(0.95),
+                              letterSpacing: 1.6,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-                isRepeatingAnimation: false,
               ),
+            ),
+          ),
+
+          // Bottom Progress / Loading Shimmer Bar
+          Positioned(
+            bottom: 48,
+            left: 50,
+            right: 50,
+            child: AnimatedBuilder(
+              animation: _progressAnimation,
+              child: const SizedBox.shrink(),
+              builder: (context, _) {
+                return Column(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        height: 5,
+                        width: double.infinity,
+                        color: Colors.white.withOpacity(0.25),
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          widthFactor: _progressAnimation.value,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFFFFB800), Colors.white],
+                              ),
+                              borderRadius: BorderRadius.circular(10),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFFFB800).withOpacity(0.6),
+                                  blurRadius: 6,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Chargement des saveurs...',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white.withOpacity(0.8),
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ],
@@ -155,7 +288,6 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-// Custom Painter reproducing mq2.png organic curved leaves
 class _OrganicBackgroundPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -163,20 +295,18 @@ class _OrganicBackgroundPainter extends CustomPainter {
       ..color = Colors.white.withOpacity(0.08)
       ..style = PaintingStyle.fill;
 
-    // Top-Left leaf
+    // Top-Left organic curve
     final pathTop = Path();
     pathTop.moveTo(0, size.height * 0.35);
-    pathTop.quadraticBezierTo(
-        size.width * 0.45, size.height * 0.2, size.width * 0.3, 0);
+    pathTop.quadraticBezierTo(size.width * 0.45, size.height * 0.2, size.width * 0.3, 0);
     pathTop.lineTo(0, 0);
     pathTop.close();
     canvas.drawPath(pathTop, paint);
 
-    // Bottom-Right leaf
+    // Bottom-Right organic curve
     final pathBottom = Path();
     pathBottom.moveTo(size.width * 0.25, size.height);
-    pathBottom.quadraticBezierTo(
-        size.width * 0.7, size.height * 0.65, size.width, size.height * 0.85);
+    pathBottom.quadraticBezierTo(size.width * 0.7, size.height * 0.65, size.width, size.height * 0.85);
     pathBottom.lineTo(size.width, size.height);
     pathBottom.close();
     canvas.drawPath(pathBottom, paint);

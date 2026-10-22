@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../blocs/auth/auth_bloc.dart';
 import '../../blocs/auth/auth_event.dart';
 import '../../blocs/auth/auth_state.dart';
+import '../../blocs/locale/locale_bloc.dart';
+import '../../blocs/theme/theme_bloc.dart';
 import '../../core/animations/page_transitions.dart';
 import '../../core/animations/scale_tap.dart';
 import '../../core/theme/app_colors.dart';
@@ -52,7 +54,8 @@ class ProfileScreen extends StatelessWidget {
                             height: 86,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border: Border.all(color: AppColors.primary, width: 2.5),
+                              border: Border.all(
+                                  color: AppColors.primary, width: 2.5),
                               image: DecorationImage(
                                 image: NetworkImage(
                                   user?.avatarUrl ??
@@ -71,7 +74,8 @@ class ProfileScreen extends StatelessWidget {
                                 color: AppColors.primary,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.edit, size: 14, color: Colors.white),
+                              child: const Icon(Icons.edit,
+                                  size: 14, color: Colors.white),
                             ),
                           ),
                         ],
@@ -125,7 +129,8 @@ class ProfileScreen extends StatelessWidget {
                           Expanded(
                             child: Row(
                               children: [
-                                const Icon(Icons.stars_rounded, color: Colors.white, size: 20),
+                                const Icon(Icons.stars_rounded,
+                                    color: Colors.white, size: 20),
                                 const SizedBox(width: 6),
                                 Flexible(
                                   child: Text(
@@ -144,7 +149,8 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
                               color: Colors.white.withOpacity(0.2),
                               borderRadius: BorderRadius.circular(10),
@@ -183,7 +189,8 @@ class ProfileScreen extends StatelessWidget {
                         child: LinearProgressIndicator(
                           value: 420 / 500,
                           backgroundColor: Colors.white.withOpacity(0.25),
-                          valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor:
+                              const AlwaysStoppedAnimation<Color>(Colors.white),
                           minHeight: 7,
                         ),
                       ),
@@ -198,7 +205,8 @@ class ProfileScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+                    border:
+                        Border.all(color: AppColors.primary.withOpacity(0.3)),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.04),
@@ -211,7 +219,8 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.swap_horiz_rounded, color: AppColors.primary),
+                          const Icon(Icons.swap_horiz_rounded,
+                              color: AppColors.primary),
                           const SizedBox(width: 8),
                           Text(
                             'Changer d\'espace de rôle',
@@ -231,10 +240,13 @@ class ProfileScreen extends StatelessWidget {
                             title: 'Restaurateur',
                             icon: Icons.storefront_outlined,
                             onTap: () {
-                              context.read<AuthBloc>().add(SwitchRole(UserRole.manager));
+                              context
+                                  .read<AuthBloc>()
+                                  .add(SwitchRole(UserRole.manager));
                               Navigator.push(
                                 context,
-                                FadeSlidePageRoute(page: const RestaurantNavigationShell()),
+                                FadeSlidePageRoute(
+                                    page: const RestaurantNavigationShell()),
                               );
                             },
                           ),
@@ -244,10 +256,13 @@ class ProfileScreen extends StatelessWidget {
                             title: 'Livreur',
                             icon: Icons.delivery_dining_outlined,
                             onTap: () {
-                              context.read<AuthBloc>().add(SwitchRole(UserRole.driver));
+                              context
+                                  .read<AuthBloc>()
+                                  .add(SwitchRole(UserRole.driver));
                               Navigator.push(
                                 context,
-                                FadeSlidePageRoute(page: const DriverNavigationShell()),
+                                FadeSlidePageRoute(
+                                    page: const DriverNavigationShell()),
                               );
                             },
                           ),
@@ -282,7 +297,9 @@ class ProfileScreen extends StatelessWidget {
                     subtitle: 'Partagez votre code et gagnez 1 000 FCFA',
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Code CHOP221 copié dans le presse-papier !')),
+                        const SnackBar(
+                            content: Text(
+                                'Code CHOP221 copié dans le presse-papier !')),
                       );
                     },
                   ),
@@ -297,6 +314,162 @@ class ProfileScreen extends StatelessWidget {
                     onTap: () {},
                   ),
                 ]),
+                const SizedBox(height: 20),
+
+                // Preferences: Dark Mode & Language
+                BlocBuilder<ThemeBloc, ThemeState>(
+                  builder: (context, themeState) {
+                    return BlocBuilder<LocaleBloc, LocaleState>(
+                      builder: (context, localeState) {
+                        final isDark = themeState.isDarkMode;
+                        final isFr = localeState.isFrench;
+
+                        return Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.04),
+                                blurRadius: 10,
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                isFr
+                                    ? 'Apparence & Langue'
+                                    : 'Appearance & Language',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+
+                              // Dark Mode Toggle Row
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: isDark
+                                              ? const Color(0xFF2C3E50)
+                                              : const Color(0xFFFFF3CD),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Icon(
+                                          isDark
+                                              ? Icons.dark_mode_rounded
+                                              : Icons.light_mode_rounded,
+                                          color: isDark
+                                              ? Colors.amber
+                                              : const Color(0xFFD68910),
+                                          size: 18,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Text(
+                                        isDark
+                                            ? (isFr
+                                                ? 'Mode Sombre Activé'
+                                                : 'Dark Mode Enabled')
+                                            : (isFr
+                                                ? 'Mode Clair Activé'
+                                                : 'Light Mode Enabled'),
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Switch(
+                                    value: isDark,
+                                    onChanged: (_) {
+                                      context
+                                          .read<ThemeBloc>()
+                                          .add(ToggleThemeEvent());
+                                    },
+                                    activeColor: AppColors.primary,
+                                  ),
+                                ],
+                              ),
+                              const Divider(height: 16),
+
+                              // Language Toggle Row
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primaryLight,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.language_rounded,
+                                          color: AppColors.primary,
+                                          size: 18,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Text(
+                                        isFr
+                                            ? 'Langue de l\'application'
+                                            : 'App Language',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  ScaleTap(
+                                    onTap: () {
+                                      context
+                                          .read<LocaleBloc>()
+                                          .add(ToggleLocaleEvent());
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primaryLight,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        isFr ? '🇫🇷 Français' : '🇬🇧 English',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
                 const SizedBox(height: 20),
 
                 // Logout button
@@ -318,7 +491,8 @@ class ProfileScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.logout_rounded, color: Colors.red.shade700, size: 20),
+                        Icon(Icons.logout_rounded,
+                            color: Colors.red.shade700, size: 20),
                         const SizedBox(width: 8),
                         Text(
                           'Se déconnecter',
@@ -400,7 +574,8 @@ class ProfileScreen extends StatelessWidget {
                       color: AppColors.background,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(item.icon, color: AppColors.textPrimary, size: 20),
+                    child:
+                        Icon(item.icon, color: AppColors.textPrimary, size: 20),
                   ),
                   title: Text(
                     item.title,
@@ -413,12 +588,19 @@ class ProfileScreen extends StatelessWidget {
                   subtitle: item.subtitle != null
                       ? Text(
                           item.subtitle!,
-                          style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textSecondary),
+                          style: GoogleFonts.poppins(
+                              fontSize: 11, color: AppColors.textSecondary),
                         )
                       : null,
-                  trailing: const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.textSecondary),
+                  trailing: const Icon(Icons.chevron_right_rounded,
+                      size: 20, color: AppColors.textSecondary),
                 ),
-                if (!isLast) const Divider(height: 1, indent: 56, endIndent: 20, color: Color(0xFFF1F1F1)),
+                if (!isLast)
+                  const Divider(
+                      height: 1,
+                      indent: 56,
+                      endIndent: 20,
+                      color: Color(0xFFF1F1F1)),
               ],
             );
           }).toList(),
