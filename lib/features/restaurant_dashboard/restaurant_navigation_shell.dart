@@ -18,6 +18,7 @@ import '../../data/models/reservation_model.dart';
 import '../../data/models/user_model.dart';
 import '../chat/chat_screen.dart';
 import '../home/main_navigation_shell.dart';
+import 'subpages/restaurant_notifications_screen.dart';
 import 'tabs/restaurant_finance_tab.dart';
 import 'tabs/restaurant_live_orders_tab.dart';
 import 'tabs/restaurant_menu_tab.dart';
@@ -183,6 +184,15 @@ class _RestaurantNavigationShellState extends State<RestaurantNavigationShell> {
                           ],
                         ),
                         actions: [
+                          IconButton(
+                            icon: const Icon(Icons.notifications_outlined, color: AppColors.textPrimary),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                FadeSlidePageRoute(page: const RestaurantNotificationsScreen()),
+                              );
+                            },
+                          ),
                           IconButton(
                             icon: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.textPrimary),
                             onPressed: () {
