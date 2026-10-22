@@ -12,6 +12,7 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/delivery_model.dart';
 import '../../data/models/user_model.dart';
 import '../home/main_navigation_shell.dart';
+import 'subpages/driver_notifications_screen.dart';
 import 'tabs/driver_map_tab.dart';
 import 'tabs/driver_missions_tab.dart';
 import 'tabs/driver_profile_tab.dart';
@@ -155,16 +156,14 @@ class _DriverNavigationShellState extends State<DriverNavigationShell> {
             ),
             actions: [
               IconButton(
-                icon: Icon(
-                  state.isOnline ? Icons.notifications_active_rounded : Icons.notifications_off_rounded,
-                  color: state.isOnline ? AppColors.primary : AppColors.textMuted,
+                icon: const Icon(
+                  Icons.notifications_outlined,
+                  color: AppColors.textPrimary,
                 ),
                 onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(state.isOnline ? 'Prêt à recevoir les courses' : 'Alertes en pause'),
-                      duration: const Duration(seconds: 1),
-                    ),
+                  Navigator.push(
+                    context,
+                    FadeSlidePageRoute(page: const DriverNotificationsScreen()),
                   );
                 },
               ),

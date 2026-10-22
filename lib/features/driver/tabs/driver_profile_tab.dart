@@ -10,7 +10,10 @@ import '../../../data/models/user_model.dart';
 import '../../auth/login_screen.dart';
 import '../../chat/chat_screen.dart';
 import '../../home/main_navigation_shell.dart';
+import '../subpages/driver_emergency_support_screen.dart';
 import '../subpages/driver_kyc_screen.dart';
+import '../subpages/driver_stats_screen.dart';
+import '../subpages/driver_vehicle_screen.dart';
 
 class DriverProfileTab extends StatelessWidget {
   const DriverProfileTab({super.key});
@@ -120,52 +123,66 @@ class DriverProfileTab extends StatelessWidget {
             const SizedBox(height: 18),
 
             // Vehicle Information Card
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0984E3).withOpacity(0.12),
-                      shape: BoxShape.circle,
+            ScaleTap(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  FadeSlidePageRoute(page: const DriverVehicleScreen()),
+                );
+              },
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0984E3).withOpacity(0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.two_wheeler_rounded, color: Color(0xFF0984E3), size: 24),
                     ),
-                    child: const Icon(Icons.two_wheeler_rounded, color: Color(0xFF0984E3), size: 24),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Yamaha YBR 125 • Moto',
-                          style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w700),
-                        ),
-                        Text(
-                          'Plaque d\'immatriculation : DK-4820-AB',
-                          style: GoogleFonts.poppins(fontSize: 11.5, color: AppColors.textSecondary),
-                        ),
-                        Text(
-                          'Équipements : Casque & Sac isotherme validés',
-                          style: GoogleFonts.poppins(fontSize: 11, color: Colors.green.shade700, fontWeight: FontWeight.w600),
-                        ),
-                      ],
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Yamaha YBR 125 • Moto',
+                                style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w700),
+                              ),
+                              const Icon(Icons.edit_outlined, size: 16, color: AppColors.primary),
+                            ],
+                          ),
+                          Text(
+                            'Plaque : DK-4820-AB • 4 zones actives',
+                            style: GoogleFonts.poppins(fontSize: 11.5, color: AppColors.textSecondary),
+                          ),
+                          Text(
+                            'Équipements : Casque & Sac isotherme validés',
+                            style: GoogleFonts.poppins(fontSize: 11, color: Colors.green.shade700, fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 20),
 
             Text(
-              'Gestion & Documents',
+              'Gestion, Performances & Outils',
               style: GoogleFonts.poppins(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
@@ -173,6 +190,22 @@ class DriverProfileTab extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
+
+            _buildActionTile(
+              title: 'Performances & Statistiques',
+              subtitle: '142 courses, 98.5% acceptation, graphiques',
+              icon: Icons.insights_rounded,
+              color: const Color(0xFF0984E3),
+              badge: '4.9 ★',
+              badgeColor: Colors.amber.shade800,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  FadeSlidePageRoute(page: const DriverStatsScreen()),
+                );
+              },
+            ),
+            const SizedBox(height: 10),
 
             _buildActionTile(
               title: 'Dossier KYC & Conformité',
@@ -185,6 +218,34 @@ class DriverProfileTab extends StatelessWidget {
                 Navigator.push(
                   context,
                   FadeSlidePageRoute(page: const DriverKycScreen()),
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+
+            _buildActionTile(
+              title: 'Mon Véhicule & Zones de Livraison',
+              subtitle: 'Plaque, équipements, quartiers choisis',
+              icon: Icons.tune_rounded,
+              color: const Color(0xFFE17055),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  FadeSlidePageRoute(page: const DriverVehicleScreen()),
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+
+            _buildActionTile(
+              title: 'Urgences & Assistance Routière',
+              subtitle: 'SOS incident, panne, client injoignable',
+              icon: Icons.emergency_rounded,
+              color: Colors.red.shade600,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  FadeSlidePageRoute(page: const DriverEmergencySupportScreen()),
                 );
               },
             ),

@@ -173,14 +173,18 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
                   const SizedBox(height: 16),
 
                   // Info chips row
-                  Row(
-                    children: [
-                      _buildInfoBadge(Icons.timer_outlined, widget.restaurant.deliveryTime),
-                      const SizedBox(width: 12),
-                      _buildInfoBadge(Icons.delivery_dining_outlined, widget.restaurant.deliveryFeeFormatted),
-                      const SizedBox(width: 12),
-                      _buildInfoBadge(Icons.location_on_outlined, widget.restaurant.address.split(',').first),
-                    ],
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    child: Row(
+                      children: [
+                        _buildInfoBadge(Icons.timer_outlined, widget.restaurant.deliveryTime),
+                        const SizedBox(width: 8),
+                        _buildInfoBadge(Icons.delivery_dining_outlined, widget.restaurant.deliveryFeeFormatted),
+                        const SizedBox(width: 8),
+                        _buildInfoBadge(Icons.location_on_outlined, widget.restaurant.address.split(',').first),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 20),
 
@@ -360,6 +364,8 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
