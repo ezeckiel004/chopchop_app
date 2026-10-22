@@ -8,6 +8,7 @@ import '../../blocs/locale/locale_bloc.dart';
 import '../../blocs/theme/theme_bloc.dart';
 import '../../core/animations/page_transitions.dart';
 import '../../core/animations/scale_tap.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/user_model.dart';
 import '../auth/login_screen.dart';
@@ -20,18 +21,24 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardColor = AppColors.card(context);
+    final textColor = AppColors.text(context);
+    final subtextColor = AppColors.subtext(context);
+    final borderColor = AppColors.borderCol(context);
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         title: Text(
-          'Mon Profil',
+          context.tr('my_profile'),
           style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: textColor,
           ),
         ),
       ),
@@ -86,7 +93,7 @@ class ProfileScreen extends StatelessWidget {
                         style: GoogleFonts.poppins(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: textColor,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -94,7 +101,7 @@ class ProfileScreen extends StatelessWidget {
                         user?.phone ?? '+221 77 123 45 67',
                         style: GoogleFonts.poppins(
                           fontSize: 13,
-                          color: AppColors.textSecondary,
+                          color: subtextColor,
                         ),
                       ),
                     ],
@@ -134,7 +141,7 @@ class ProfileScreen extends StatelessWidget {
                                 const SizedBox(width: 6),
                                 Flexible(
                                   child: Text(
-                                    'ChopPoints Fidélité',
+                                    context.tr('loyalty_points'),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.poppins(
@@ -156,7 +163,7 @@ class ProfileScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
-                              'Niveau Gourmet',
+                              context.tr('loyalty_level'),
                               style: GoogleFonts.poppins(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w600,
@@ -177,21 +184,10 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Plus que 80 points pour un plat offert chez vos restaurateurs favoris !',
+                        context.tr('loyalty_progress'),
                         style: GoogleFonts.poppins(
-                          fontSize: 12,
+                          fontSize: 11.5,
                           color: Colors.white.withOpacity(0.9),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: LinearProgressIndicator(
-                          value: 420 / 500,
-                          backgroundColor: Colors.white.withOpacity(0.25),
-                          valueColor:
-                              const AlwaysStoppedAnimation<Color>(Colors.white),
-                          minHeight: 7,
                         ),
                       ),
                     ],
@@ -199,17 +195,18 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
 
-                // Role Switcher Card (Direct testing between roles)
+                // Role Switcher Card
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: cardColor,
                     borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: AppColors.primary.withOpacity(0.3)),
+                    border: Border.all(
+                      color: isDark ? borderColor : AppColors.primary.withOpacity(0.3),
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
+                        color: Colors.black.withOpacity(isDark ? 0.25 : 0.04),
                         blurRadius: 10,
                       ),
                     ],
@@ -223,11 +220,11 @@ class ProfileScreen extends StatelessWidget {
                               color: AppColors.primary),
                           const SizedBox(width: 8),
                           Text(
-                            'Changer d\'espace de rôle',
+                            context.tr('switch_role'),
                             style: GoogleFonts.poppins(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: textColor,
                             ),
                           ),
                         ],
@@ -237,7 +234,7 @@ class ProfileScreen extends StatelessWidget {
                         children: [
                           _buildRoleButton(
                             context: context,
-                            title: 'Restaurateur',
+                            title: context.tr('manager_role'),
                             icon: Icons.storefront_outlined,
                             onTap: () {
                               context
@@ -253,7 +250,7 @@ class ProfileScreen extends StatelessWidget {
                           const SizedBox(width: 10),
                           _buildRoleButton(
                             context: context,
-                            title: 'Livreur',
+                            title: context.tr('driver_role'),
                             icon: Icons.delivery_dining_outlined,
                             onTap: () {
                               context
@@ -274,46 +271,49 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 20),
 
                 // Settings & Options list
-                _buildMenuSection([
-                  _MenuItem(
-                    icon: Icons.table_restaurant_outlined,
-                    title: 'Mes Réservations de table',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        FadeSlidePageRoute(page: const ReservationScreen()),
-                      );
-                    },
-                  ),
-                  _MenuItem(
-                    icon: Icons.location_on_outlined,
-                    title: 'Mes Adresses enregistrées',
-                    subtitle: 'Dakar Plateau, Almadies, Ngor',
-                    onTap: () {},
-                  ),
-                  _MenuItem(
-                    icon: Icons.card_giftcard_outlined,
-                    title: 'Code de parrainage',
-                    subtitle: 'Partagez votre code et gagnez 1 000 FCFA',
-                    onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text(
-                                'Code CHOP221 copié dans le presse-papier !')),
-                      );
-                    },
-                  ),
-                  _MenuItem(
-                    icon: Icons.notifications_none_rounded,
-                    title: 'Notifications',
-                    onTap: () {},
-                  ),
-                  _MenuItem(
-                    icon: Icons.help_outline_rounded,
-                    title: 'Centre d\'aide & Support',
-                    onTap: () {},
-                  ),
-                ]),
+                _buildMenuSection(
+                  context: context,
+                  items: [
+                    _MenuItem(
+                      icon: Icons.table_restaurant_outlined,
+                      title: context.tr('my_reservations'),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          FadeSlidePageRoute(page: const ReservationScreen()),
+                        );
+                      },
+                    ),
+                    _MenuItem(
+                      icon: Icons.location_on_outlined,
+                      title: context.tr('saved_addresses'),
+                      subtitle: 'Dakar Plateau, Almadies, Ngor',
+                      onTap: () {},
+                    ),
+                    _MenuItem(
+                      icon: Icons.card_giftcard_outlined,
+                      title: context.tr('referral_code'),
+                      subtitle: 'Partagez votre code et gagnez 1 000 FCFA',
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text(
+                                  'Code CHOP221 copié dans le presse-papier !')),
+                        );
+                      },
+                    ),
+                    _MenuItem(
+                      icon: Icons.notifications_none_rounded,
+                      title: context.tr('notifications'),
+                      onTap: () {},
+                    ),
+                    _MenuItem(
+                      icon: Icons.help_outline_rounded,
+                      title: context.tr('help_support'),
+                      onTap: () {},
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 20),
 
                 // Preferences: Dark Mode & Language
@@ -321,17 +321,19 @@ class ProfileScreen extends StatelessWidget {
                   builder: (context, themeState) {
                     return BlocBuilder<LocaleBloc, LocaleState>(
                       builder: (context, localeState) {
-                        final isDark = themeState.isDarkMode;
-                        final isFr = localeState.isFrench;
+                        final isDarkMode = themeState.isDarkMode;
+                        final isFrench = localeState.isFrench;
 
                         return Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: cardColor,
                             borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: borderColor),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.04),
+                                color: Colors.black
+                                    .withOpacity(isDark ? 0.25 : 0.04),
                                 blurRadius: 10,
                               ),
                             ],
@@ -340,13 +342,11 @@ class ProfileScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                isFr
-                                    ? 'Apparence & Langue'
-                                    : 'Appearance & Language',
+                                context.tr('appearance_and_language'),
                                 style: GoogleFonts.poppins(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
+                                  color: textColor,
                                 ),
                               ),
                               const SizedBox(height: 12),
@@ -361,16 +361,16 @@ class ProfileScreen extends StatelessWidget {
                                       Container(
                                         padding: const EdgeInsets.all(8),
                                         decoration: BoxDecoration(
-                                          color: isDark
+                                          color: isDarkMode
                                               ? const Color(0xFF2C3E50)
                                               : const Color(0xFFFFF3CD),
                                           shape: BoxShape.circle,
                                         ),
                                         child: Icon(
-                                          isDark
+                                          isDarkMode
                                               ? Icons.dark_mode_rounded
                                               : Icons.light_mode_rounded,
-                                          color: isDark
+                                          color: isDarkMode
                                               ? Colors.amber
                                               : const Color(0xFFD68910),
                                           size: 18,
@@ -378,23 +378,19 @@ class ProfileScreen extends StatelessWidget {
                                       ),
                                       const SizedBox(width: 12),
                                       Text(
-                                        isDark
-                                            ? (isFr
-                                                ? 'Mode Sombre Activé'
-                                                : 'Dark Mode Enabled')
-                                            : (isFr
-                                                ? 'Mode Clair Activé'
-                                                : 'Light Mode Enabled'),
+                                        isDarkMode
+                                            ? context.tr('dark_mode_enabled')
+                                            : context.tr('light_mode_enabled'),
                                         style: GoogleFonts.poppins(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
-                                          color: AppColors.textPrimary,
+                                          color: textColor,
                                         ),
                                       ),
                                     ],
                                   ),
                                   Switch(
-                                    value: isDark,
+                                    value: isDarkMode,
                                     onChanged: (_) {
                                       context
                                           .read<ThemeBloc>()
@@ -404,7 +400,7 @@ class ProfileScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              const Divider(height: 16),
+                              Divider(height: 16, color: borderColor),
 
                               // Language Toggle Row
                               Row(
@@ -416,7 +412,9 @@ class ProfileScreen extends StatelessWidget {
                                       Container(
                                         padding: const EdgeInsets.all(8),
                                         decoration: BoxDecoration(
-                                          color: AppColors.primaryLight,
+                                          color: isDark
+                                              ? AppColors.primary.withOpacity(0.2)
+                                              : AppColors.primaryLight,
                                           shape: BoxShape.circle,
                                         ),
                                         child: const Icon(
@@ -427,13 +425,11 @@ class ProfileScreen extends StatelessWidget {
                                       ),
                                       const SizedBox(width: 12),
                                       Text(
-                                        isFr
-                                            ? 'Langue de l\'application'
-                                            : 'App Language',
+                                        context.tr('app_language'),
                                         style: GoogleFonts.poppins(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
-                                          color: AppColors.textPrimary,
+                                          color: textColor,
                                         ),
                                       ),
                                     ],
@@ -446,13 +442,18 @@ class ProfileScreen extends StatelessWidget {
                                     },
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 5),
+                                          horizontal: 10, vertical: 6),
                                       decoration: BoxDecoration(
-                                        color: AppColors.primaryLight,
+                                        color: isDark
+                                            ? AppColors.primary.withOpacity(0.2)
+                                            : AppColors.primaryLight,
                                         borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: AppColors.primary.withOpacity(0.4),
+                                        ),
                                       ),
                                       child: Text(
-                                        isFr ? '🇫🇷 Français' : '🇬🇧 English',
+                                        isFrench ? '🇫🇷 Français' : '🇬🇧 English',
                                         style: GoogleFonts.poppins(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
@@ -485,21 +486,27 @@ class ProfileScreen extends StatelessWidget {
                   child: Container(
                     height: 52,
                     decoration: BoxDecoration(
-                      color: Colors.red.shade50,
+                      color: isDark
+                          ? Colors.red.withOpacity(0.15)
+                          : Colors.red.shade50,
                       borderRadius: BorderRadius.circular(26),
+                      border: Border.all(
+                        color: Colors.red.withOpacity(0.3),
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.logout_rounded,
-                            color: Colors.red.shade700, size: 20),
+                            color: isDark ? Colors.red.shade300 : Colors.red.shade700,
+                            size: 20),
                         const SizedBox(width: 8),
                         Text(
-                          'Se déconnecter',
+                          context.tr('logout'),
                           style: GoogleFonts.poppins(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: Colors.red.shade700,
+                            color: isDark ? Colors.red.shade300 : Colors.red.shade700,
                           ),
                         ),
                       ],
@@ -521,14 +528,21 @@ class ProfileScreen extends StatelessWidget {
     required IconData icon,
     required VoidCallback onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Expanded(
       child: ScaleTap(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: AppColors.primaryLight,
+            color: isDark
+                ? AppColors.primary.withOpacity(0.2)
+                : AppColors.primaryLight,
             borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: AppColors.primary.withOpacity(0.3),
+            ),
           ),
           child: Column(
             children: [
@@ -549,16 +563,25 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMenuSection(List<_MenuItem> items) {
+  Widget _buildMenuSection({
+    required BuildContext context,
+    required List<_MenuItem> items,
+  }) {
+    final cardColor = AppColors.card(context);
+    final textColor = AppColors.text(context);
+    final subtextColor = AppColors.subtext(context);
+    final borderColor = AppColors.borderCol(context);
+    final surfaceLight = AppColors.surfaceLight(context);
+
     return Material(
-      color: Colors.white,
+      color: cardColor,
       borderRadius: BorderRadius.circular(20),
       elevation: 0,
       clipBehavior: Clip.antiAlias,
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: borderColor),
         ),
         child: Column(
           children: items.map((item) {
@@ -571,36 +594,36 @@ class ProfileScreen extends StatelessWidget {
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      color: AppColors.background,
+                      color: surfaceLight,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child:
-                        Icon(item.icon, color: AppColors.textPrimary, size: 20),
+                        Icon(item.icon, color: AppColors.primary, size: 20),
                   ),
                   title: Text(
                     item.title,
                     style: GoogleFonts.poppins(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                      color: textColor,
                     ),
                   ),
                   subtitle: item.subtitle != null
                       ? Text(
                           item.subtitle!,
                           style: GoogleFonts.poppins(
-                              fontSize: 11, color: AppColors.textSecondary),
+                              fontSize: 11, color: subtextColor),
                         )
                       : null,
-                  trailing: const Icon(Icons.chevron_right_rounded,
-                      size: 20, color: AppColors.textSecondary),
+                  trailing: Icon(Icons.chevron_right_rounded,
+                      size: 20, color: subtextColor),
                 ),
                 if (!isLast)
-                  const Divider(
+                  Divider(
                       height: 1,
                       indent: 56,
                       endIndent: 20,
-                      color: Color(0xFFF1F1F1)),
+                      color: borderColor),
               ],
             );
           }).toList(),

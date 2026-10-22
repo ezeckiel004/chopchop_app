@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:chopchop_app/blocs/theme/theme_bloc.dart';
 import 'package:chopchop_app/blocs/locale/locale_bloc.dart';
 import 'package:chopchop_app/core/animations/animated_tab_stack.dart';
 import 'package:chopchop_app/core/widgets/chopchop_logo_icon.dart';
+import 'package:chopchop_app/core/widgets/custom_bottom_nav.dart';
 import 'package:chopchop_app/core/animations/page_transitions.dart';
+import 'package:chopchop_app/core/localization/app_localizations.dart';
+import 'package:chopchop_app/core/theme/app_colors.dart';
+import 'package:chopchop_app/core/theme/app_theme.dart';
 
 void main() {
   group('ThemeBloc Tests', () {
@@ -57,6 +62,123 @@ void main() {
     });
   });
 
+  group('Dark Mode & Light Mode Theme Adaptability Tests', () {
+    testWidgets('AppColors resolves dynamically in Light Mode and Dark Mode',
+        (tester) async {
+      Color? resolvedLightCard;
+      Color? resolvedLightBg;
+      Color? resolvedDarkCard;
+      Color? resolvedDarkBg;
+
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Theme(
+            data: AppTheme.lightTheme,
+            child: Builder(
+              builder: (context) {
+                resolvedLightCard = AppColors.card(context);
+                resolvedLightBg = AppColors.bg(context);
+                return const SizedBox();
+              },
+            ),
+          ),
+        ),
+      );
+
+      expect(resolvedLightCard, Colors.white);
+      expect(resolvedLightBg, AppColors.background);
+
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Theme(
+            data: AppTheme.darkTheme,
+            child: Builder(
+              builder: (context) {
+                resolvedDarkCard = AppColors.card(context);
+                resolvedDarkBg = AppColors.bg(context);
+                return const SizedBox();
+              },
+            ),
+          ),
+        ),
+      );
+
+      expect(resolvedDarkCard, AppColors.darkSurface);
+      expect(resolvedDarkBg, AppColors.darkBackground);
+    });
+  });
+
+  group('Localization Translation Tests', () {
+    test('Translates keys accurately in French and English', () {
+      final frLoc = AppLocalizations(const Locale('fr'));
+      final enLoc = AppLocalizations(const Locale('en'));
+
+      expect(frLoc.translate('nav_home'), 'Accueil');
+      expect(enLoc.translate('nav_home'), 'Home');
+
+      expect(frLoc.translate('nav_cart'), 'Panier');
+      expect(enLoc.translate('nav_cart'), 'Cart');
+
+      expect(frLoc.translate('cart_title'), 'Mon Panier');
+      expect(enLoc.translate('cart_title'), 'My Cart');
+
+      expect(frLoc.translate('dark_mode'), 'Mode Sombre');
+      expect(enLoc.translate('dark_mode'), 'Dark Mode');
+    });
+
+    testWidgets('CustomBottomNav renders in English when locale is en',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('fr'), Locale('en')],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: Scaffold(
+            bottomNavigationBar: CustomBottomNav(
+              currentIndex: 0,
+              onTap: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      expect(find.text('Home'), findsOneWidget);
+    });
+
+    testWidgets('CustomBottomNav renders in French when locale is fr',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fr'),
+          supportedLocales: const [Locale('fr'), Locale('en')],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: Scaffold(
+            bottomNavigationBar: CustomBottomNav(
+              currentIndex: 0,
+              onTap: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      expect(find.text('Accueil'), findsOneWidget);
+    });
+  });
+
   group('Logo & Page Transitions Widget Tests', () {
     testWidgets('ChopChopLogoIcon renders without throwing', (tester) async {
       await tester.pumpWidget(
@@ -75,7 +197,8 @@ void main() {
       expect(builder, isA<PageTransitionsBuilder>());
     });
 
-    testWidgets('AnimatedTabStack renders and switches tabs smoothly', (tester) async {
+    testWidgets('AnimatedTabStack renders and switches tabs smoothly',
+        (tester) async {
       int activeIndex = 0;
       await tester.pumpWidget(
         MaterialApp(
@@ -105,7 +228,6 @@ void main() {
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
-      // Mid-transition: both should be present in tree
       expect(find.text('Tab 1 View'), findsOneWidget);
 
       await tester.pumpAndSettle();

@@ -40,4 +40,40 @@ class AppColors {
   static const Color mtnYellow = Color(0xFFFFCC00);
   static const Color moovBlue = Color(0xFF0066B2);
   static const Color cashGreen = Color(0xFF2E7D32);
+
+  // Dynamic Context-Aware Colors (Light / Dark Mode Support)
+  static bool isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color bg(BuildContext context) =>
+      isDark(context) ? darkBackground : background;
+
+  static Color card(BuildContext context) =>
+      isDark(context) ? darkSurface : Colors.white;
+
+  static Color text(BuildContext context) =>
+      isDark(context) ? const Color(0xFFF5F5F7) : textPrimary;
+
+  static Color subtext(BuildContext context) =>
+      isDark(context) ? const Color(0xFFA1A1AA) : textSecondary;
+
+  static Color borderCol(BuildContext context) =>
+      isDark(context) ? const Color(0xFF27272A) : border;
+
+  static Color surfaceLight(BuildContext context) =>
+      isDark(context) ? const Color(0xFF242529) : const Color(0xFFF7F5F2);
+}
+
+extension ChopChopThemeX on BuildContext {
+  bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
+  Color get bg => isDarkMode ? AppColors.darkBackground : AppColors.background;
+  Color get card => isDarkMode ? AppColors.darkSurface : Colors.white;
+  Color get textColor =>
+      isDarkMode ? const Color(0xFFF5F5F7) : AppColors.textPrimary;
+  Color get subtextColor =>
+      isDarkMode ? const Color(0xFFA1A1AA) : AppColors.textSecondary;
+  Color get borderColor =>
+      isDarkMode ? const Color(0xFF27272A) : AppColors.border;
+  Color get surfaceLight =>
+      isDarkMode ? const Color(0xFF242529) : const Color(0xFFF7F5F2);
 }

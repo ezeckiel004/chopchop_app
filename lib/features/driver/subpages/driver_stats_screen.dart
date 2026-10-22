@@ -121,16 +121,16 @@ class DriverStatsScreen extends StatelessWidget {
                                 color: isMax ? AppColors.primary : AppColors.textSecondary,
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 4),
                             Container(
-                              width: 22,
-                              height: 100 * (item['height'] as double),
+                              width: 20,
+                              height: 75 * (item['height'] as double),
                               decoration: BoxDecoration(
                                 color: isMax ? AppColors.primary : const Color(0xFFFFD1CC),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 6),
                             Text(
                               item['day'],
                               style: GoogleFonts.poppins(
@@ -165,44 +165,66 @@ class DriverStatsScreen extends StatelessWidget {
                     child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(10),
+                          padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: Colors.blue.shade50,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(Icons.route_rounded, color: Color(0xFF0984E3), size: 22),
+                          child: const Icon(Icons.route_rounded, color: Color(0xFF0984E3), size: 20),
                         ),
-                        const SizedBox(width: 10),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('248 km', style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w800)),
-                            Text('Parcourus cette sem.', style: GoogleFonts.poppins(fontSize: 10, color: AppColors.textSecondary)),
-                          ],
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '248 km',
+                                style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w800),
+                                maxLines: 1,
+                              ),
+                              Text(
+                                'Cette semaine',
+                                style: GoogleFonts.poppins(fontSize: 10, color: AppColors.textSecondary),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
                   Container(height: 36, width: 1, color: Colors.black12),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(10),
+                          padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: Colors.purple.shade50,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(Icons.timer_rounded, color: Color(0xFF6C5CE7), size: 22),
+                          child: const Icon(Icons.timer_rounded, color: Color(0xFF6C5CE7), size: 20),
                         ),
-                        const SizedBox(width: 10),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('34.5 h', style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w800)),
-                            Text('En ligne / Actif', style: GoogleFonts.poppins(fontSize: 10, color: AppColors.textSecondary)),
-                          ],
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '34.5 h',
+                                style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w800),
+                                maxLines: 1,
+                              ),
+                              Text(
+                                'En ligne / Actif',
+                                style: GoogleFonts.poppins(fontSize: 10, color: AppColors.textSecondary),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),

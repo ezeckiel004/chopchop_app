@@ -62,11 +62,20 @@ class DishCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.card(context),
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? AppColors.borderCol(context)
+                : Colors.transparent,
+            width: 1,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: Colors.black.withOpacity(
+                  Theme.of(context).brightness == Brightness.dark
+                      ? 0.3
+                      : 0.04),
               blurRadius: 14,
               offset: const Offset(0, 4),
             ),
@@ -91,7 +100,8 @@ class DishCard extends StatelessWidget {
                     ),
                     errorWidget: (_, __, ___) => Container(
                       color: AppColors.primaryLight,
-                      child: const Icon(Icons.fastfood_rounded, color: AppColors.primary),
+                      child: const Icon(Icons.fastfood_rounded,
+                          color: AppColors.primary),
                     ),
                   ),
                 ),
@@ -111,7 +121,8 @@ class DishCard extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 2),
                           decoration: BoxDecoration(
                             color: _getBadgeBgColor(),
                             borderRadius: BorderRadius.circular(12),
@@ -132,14 +143,15 @@ class DishCard extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.star_rounded, color: AppColors.starGold, size: 14),
+                          const Icon(Icons.star_rounded,
+                              color: AppColors.starGold, size: 14),
                           const SizedBox(width: 2),
                           Text(
                             '${dish.rating} (${dish.reviewCount})',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: AppColors.subtext(context),
                             ),
                           ),
                         ],
@@ -153,10 +165,10 @@ class DishCard extends StatelessWidget {
                     dish.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: AppColors.text(context),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -164,10 +176,10 @@ class DishCard extends StatelessWidget {
                   // Price
                   Text(
                     AppFormatters.formatCurrency(dish.price),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                      color: AppColors.text(context),
                     ),
                   ),
                 ],

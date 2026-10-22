@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/animations/page_transitions.dart';
 import '../../core/animations/scale_tap.dart';
 import '../../core/animations/staggered_fade_slide.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/dish_card.dart';
 import '../../data/mock_data.dart';
@@ -41,7 +42,8 @@ class _SearchScreenState extends State<SearchScreen> {
       final matchesQuery = _query.isEmpty ||
           dish.name.toLowerCase().contains(_query.toLowerCase()) ||
           dish.description.toLowerCase().contains(_query.toLowerCase());
-      final matchesCategory = _selectedCategory == 'all' || dish.categoryId == _selectedCategory;
+      final matchesCategory =
+          _selectedCategory == 'all' || dish.categoryId == _selectedCategory;
       return matchesQuery && matchesCategory;
     }).toList();
   }
@@ -49,9 +51,14 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final results = _filteredDishes;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardColor = AppColors.card(context);
+    final textColor = AppColors.text(context);
+    final subtextColor = AppColors.subtext(context);
+    final borderColor = AppColors.borderCol(context);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           children: [
@@ -64,11 +71,12 @@ class _SearchScreenState extends State<SearchScreen> {
                     child: Container(
                       height: 52,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: cardColor,
                         borderRadius: BorderRadius.circular(26),
+                        border: Border.all(color: borderColor),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
+                            color: Colors.black.withOpacity(isDark ? 0.3 : 0.04),
                             blurRadius: 10,
                           ),
                         ],
@@ -77,21 +85,23 @@ class _SearchScreenState extends State<SearchScreen> {
                         controller: _searchController,
                         autofocus: false,
                         onChanged: (val) => setState(() => _query = val),
-                        style: GoogleFonts.poppins(fontSize: 14),
+                        style: GoogleFonts.poppins(
+                            fontSize: 14, color: textColor),
                         decoration: InputDecoration(
-                          hintText: 'Rechercher plats, restaurants...',
+                          hintText: context.tr('search_hint'),
                           hintStyle: GoogleFonts.poppins(
                             fontSize: 13,
-                            color: AppColors.textSecondary,
+                            color: subtextColor,
                           ),
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.search_rounded,
-                            color: AppColors.textSecondary,
+                            color: subtextColor,
                             size: 22,
                           ),
                           suffixIcon: _query.isNotEmpty
                               ? IconButton(
-                                  icon: const Icon(Icons.clear, size: 18),
+                                  icon: Icon(Icons.clear,
+                                      size: 18, color: textColor),
                                   onPressed: () {
                                     _searchController.clear();
                                     setState(() => _query = '');
@@ -99,7 +109,8 @@ class _SearchScreenState extends State<SearchScreen> {
                                 )
                               : null,
                           border: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                          contentPadding:
+                              const EdgeInsets.symmetric(vertical: 14),
                         ),
                       ),
                     ),
@@ -116,7 +127,8 @@ class _SearchScreenState extends State<SearchScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 children: [
                   _buildCategoryChip('Tous les mets', 'all'),
-                  ...MockData.categories.map((c) => _buildCategoryChip(c.name, c.id)),
+                  ...MockData.categories
+                      .map((c) => _buildCategoryChip(c.name, c.id)),
                 ],
               ),
             ),
@@ -129,7 +141,8 @@ class _SearchScreenState extends State<SearchScreen> {
                   : results.isEmpty
                       ? _buildEmptyState()
                       : ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 8),
                           itemCount: results.length,
                           itemBuilder: (context, index) {
                             final dish = results[index];
@@ -162,6 +175,10 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Widget _buildCategoryChip(String label, String id) {
     final isSelected = _selectedCategory == id;
+    final cardColor = AppColors.card(context);
+    final textColor = AppColors.text(context);
+    final borderColor = AppColors.borderCol(context);
+
     return Padding(
       padding: const EdgeInsets.only(right: 8.0),
       child: ScaleTap(
@@ -170,10 +187,10 @@ class _SearchScreenState extends State<SearchScreen> {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.primary : Colors.white,
+            color: isSelected ? AppColors.primary : cardColor,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isSelected ? AppColors.primary : AppColors.border,
+              color: isSelected ? AppColors.primary : borderColor,
             ),
           ),
           child: Text(
@@ -181,7 +198,7 @@ class _SearchScreenState extends State<SearchScreen> {
             style: GoogleFonts.poppins(
               fontSize: 12,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              color: isSelected ? Colors.white : AppColors.textPrimary,
+              color: isSelected ? Colors.white : textColor,
             ),
           ),
         ),
@@ -190,6 +207,10 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildSuggestedSearches() {
+    final cardColor = AppColors.card(context);
+    final textColor = AppColors.text(context);
+    final borderColor = AppColors.borderCol(context);
+
     return Padding(
       padding: const EdgeInsets.all(20.0),
       child: Column(
@@ -200,7 +221,7 @@ class _SearchScreenState extends State<SearchScreen> {
             style: GoogleFonts.poppins(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: textColor,
             ),
           ),
           const SizedBox(height: 14),
@@ -214,22 +235,24 @@ class _SearchScreenState extends State<SearchScreen> {
                   setState(() => _query = item);
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: cardColor,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: borderColor),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.trending_up, size: 14, color: AppColors.primary),
+                      const Icon(Icons.trending_up,
+                          size: 14, color: AppColors.primary),
                       const SizedBox(width: 6),
                       Text(
                         item,
                         style: GoogleFonts.poppins(
                           fontSize: 13,
-                          color: AppColors.textPrimary,
+                          color: textColor,
                         ),
                       ),
                     ],
@@ -239,13 +262,12 @@ class _SearchScreenState extends State<SearchScreen> {
             }).toList(),
           ),
           const SizedBox(height: 32),
-
           Text(
             'Plats recommandés',
             style: GoogleFonts.poppins(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: textColor,
             ),
           ),
           const SizedBox(height: 12),
@@ -278,6 +300,10 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildEmptyState() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = AppColors.text(context);
+    final subtextColor = AppColors.subtext(context);
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -286,7 +312,9 @@ class _SearchScreenState extends State<SearchScreen> {
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: AppColors.primaryLight,
+              color: isDark
+                  ? AppColors.primary.withOpacity(0.2)
+                  : AppColors.primaryLight,
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -301,7 +329,7 @@ class _SearchScreenState extends State<SearchScreen> {
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: textColor,
             ),
           ),
           const SizedBox(height: 6),
@@ -309,7 +337,7 @@ class _SearchScreenState extends State<SearchScreen> {
             'Essayez avec d\'autres mots-clés ou filtres.',
             style: GoogleFonts.poppins(
               fontSize: 13,
-              color: AppColors.textSecondary,
+              color: subtextColor,
             ),
           ),
         ],

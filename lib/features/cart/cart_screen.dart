@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/quantity_stepper.dart';
 import '../../core/widgets/custom_button.dart';
@@ -30,8 +31,14 @@ class _CartScreenState extends State<CartScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardColor = AppColors.card(context);
+    final textColor = AppColors.text(context);
+    final subtextColor = AppColors.subtext(context);
+    final borderColor = AppColors.borderCol(context);
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         leading: widget.showBackButton
             ? ScaleTap(
@@ -39,40 +46,23 @@ class _CartScreenState extends State<CartScreen> {
                 child: Container(
                   margin: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: cardColor,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: borderColor),
                   ),
-                  child: const Icon(Icons.chevron_left_rounded,
-                      color: AppColors.textPrimary, size: 28),
+                  child: Icon(Icons.chevron_left_rounded,
+                      color: textColor, size: 28),
                 ),
               )
             : null,
-        title: const Text(
-          'My Cart List',
+        title: Text(
+          context.tr('cart_title'),
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: textColor,
           ),
         ),
-        actions: [
-          ScaleTap(
-            onTap: () {},
-            child: Container(
-              margin: const EdgeInsets.all(8),
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border),
-              ),
-              child: const Icon(Icons.more_vert_rounded,
-                  color: AppColors.textPrimary, size: 20),
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
       ),
       body: BlocConsumer<CartBloc, CartState>(
         listener: (context, state) {
@@ -99,22 +89,27 @@ class _CartScreenState extends State<CartScreen> {
                     width: 100,
                     height: 100,
                     decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
+                      color: isDark
+                          ? AppColors.primary.withOpacity(0.2)
+                          : AppColors.primaryLight,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(Icons.remove_shopping_cart_rounded,
                         color: AppColors.primary, size: 48),
                   ),
                   const SizedBox(height: 20),
-                  const Text(
-                    'Votre panier est vide',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  Text(
+                    context.tr('empty_cart'),
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: textColor,
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Ajoutez de délicieux plats pour commander.',
-                    style:
-                        TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                  Text(
+                    context.tr('empty_cart_msg'),
+                    style: TextStyle(fontSize: 13, color: subtextColor),
                   ),
                 ],
               ),
@@ -127,17 +122,20 @@ class _CartScreenState extends State<CartScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Cart Items List (matching mq1.png screen 3)
+                // Cart Items List
                 ...state.items.map((item) {
                   return Container(
                     margin: const EdgeInsets.only(bottom: 16),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: cardColor,
                       borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: isDark ? borderColor : Colors.transparent,
+                      ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.04),
+                          color: Colors.black.withOpacity(isDark ? 0.3 : 0.04),
                           blurRadius: 14,
                           offset: const Offset(0, 4),
                         ),
@@ -169,10 +167,10 @@ class _CartScreenState extends State<CartScreen> {
                                 item.dish.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
+                                  color: textColor,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -183,9 +181,11 @@ class _CartScreenState extends State<CartScreen> {
                                   const SizedBox(width: 2),
                                   Text(
                                     '${item.dish.rating}',
-                                    style: const TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: textColor,
+                                    ),
                                   ),
                                   const SizedBox(width: 4),
                                   const Icon(Icons.location_on_rounded,
@@ -196,9 +196,9 @@ class _CartScreenState extends State<CartScreen> {
                                       '${item.dish.restaurantName}. ${item.distance}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
-                                        color: AppColors.textMuted,
+                                        color: subtextColor,
                                       ),
                                     ),
                                   ),
@@ -207,10 +207,10 @@ class _CartScreenState extends State<CartScreen> {
                               const SizedBox(height: 8),
                               Text(
                                 AppFormatters.formatCurrency(item.dish.price),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.textPrimary,
+                                  color: textColor,
                                 ),
                               ),
                             ],
@@ -245,14 +245,14 @@ class _CartScreenState extends State<CartScreen> {
 
                 const SizedBox(height: 10),
 
-                // Discount Code Banner (matching mq1.png screen 3)
+                // Discount Code Banner
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: cardColor,
                     borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: borderColor),
                   ),
                   child: Row(
                     children: [
@@ -262,15 +262,17 @@ class _CartScreenState extends State<CartScreen> {
                       Expanded(
                         child: TextField(
                           controller: _promoController,
-                          decoration: const InputDecoration(
-                            hintText: 'Do You Have Any Discount Code ?',
+                          decoration: InputDecoration(
+                            hintText: context.tr('promo_code'),
                             hintStyle: TextStyle(
-                                fontSize: 12, color: AppColors.textMuted),
+                                fontSize: 12, color: subtextColor),
                             border: InputBorder.none,
                             isDense: true,
                           ),
-                          style: const TextStyle(
-                              fontSize: 13, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: textColor),
                         ),
                       ),
                       ScaleTap(
@@ -287,9 +289,9 @@ class _CartScreenState extends State<CartScreen> {
                             color: AppColors.primary,
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Text(
-                            'Apply',
-                            style: TextStyle(
+                          child: Text(
+                            context.tr('apply'),
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
@@ -303,15 +305,18 @@ class _CartScreenState extends State<CartScreen> {
 
                 const SizedBox(height: 24),
 
-                // Order Summary Card (matching mq1.png screen 3)
+                // Order Summary Card
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: cardColor,
                     borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: isDark ? borderColor : Colors.transparent,
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.03),
+                        color: Colors.black.withOpacity(isDark ? 0.3 : 0.03),
                         blurRadius: 15,
                         offset: const Offset(0, 4),
                       ),
@@ -322,12 +327,14 @@ class _CartScreenState extends State<CartScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Order Amount',
+                          Text(context.tr('subtotal'),
                               style: TextStyle(
-                                  fontSize: 13, color: AppColors.textMuted)),
+                                  fontSize: 13, color: subtextColor)),
                           Text(AppFormatters.formatCurrency(state.subtotal),
-                              style: const TextStyle(
-                                  fontSize: 14, fontWeight: FontWeight.bold)),
+                              style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: textColor)),
                         ],
                       ),
                       if (state.discountAmount > 0) ...[
@@ -335,7 +342,8 @@ class _CartScreenState extends State<CartScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('Discount (${state.appliedPromo?.code})',
+                            Text(
+                                '${context.tr('discount')} (${state.appliedPromo?.code})',
                                 style: const TextStyle(
                                     fontSize: 13, color: Colors.green)),
                             Text(
@@ -351,29 +359,33 @@ class _CartScreenState extends State<CartScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Delivery Fee',
+                          Text(context.tr('delivery_fee'),
                               style: TextStyle(
-                                  fontSize: 13, color: AppColors.textMuted)),
+                                  fontSize: 13, color: subtextColor)),
                           Text(AppFormatters.formatCurrency(state.deliveryFee),
-                              style: const TextStyle(
-                                  fontSize: 14, fontWeight: FontWeight.bold)),
+                              style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: textColor)),
                         ],
                       ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12),
-                        child: Divider(color: AppColors.divider),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Divider(color: borderColor),
                       ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Total Payment',
+                          Text(context.tr('total'),
                               style: TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.w800)),
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: textColor)),
                           Text(AppFormatters.formatCurrency(state.totalPayment),
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w900,
-                                  color: AppColors.textPrimary)),
+                                  color: textColor)),
                         ],
                       ),
                     ],
@@ -382,9 +394,9 @@ class _CartScreenState extends State<CartScreen> {
 
                 const SizedBox(height: 20),
 
-                // Proceed To Checkout Full Pill Button (matching mq1.png)
+                // Proceed To Checkout Full Pill Button
                 CustomButton(
-                  text: 'Proceed To Checkout',
+                  text: context.tr('checkout'),
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const CheckoutScreen()),

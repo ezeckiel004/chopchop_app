@@ -22,6 +22,11 @@ class CustomSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardColor = AppColors.card(context);
+    final borderColor = AppColors.borderCol(context);
+    final textColor = AppColors.text(context);
+
     return Row(
       children: [
         // Pill Search Input
@@ -30,12 +35,12 @@ class CustomSearchBar extends StatelessWidget {
             height: 52,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: AppColors.border, width: 1),
+              border: Border.all(color: borderColor, width: 1),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.04),
+                  color: Colors.black.withOpacity(isDark ? 0.3 : 0.04),
                   blurRadius: 10,
                   offset: const Offset(0, 3),
                 ),
@@ -53,9 +58,9 @@ class CustomSearchBar extends StatelessWidget {
                   child: TextField(
                     controller: controller,
                     onChanged: onChanged,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
-                      color: AppColors.textPrimary,
+                      color: textColor,
                       fontWeight: FontWeight.w500,
                     ),
                     decoration: InputDecoration(
@@ -75,9 +80,9 @@ class CustomSearchBar extends StatelessWidget {
                   onTap: onFilterTap,
                   child: Container(
                     padding: const EdgeInsets.all(6),
-                    child: const Icon(
+                    child: Icon(
                       Icons.tune_rounded,
-                      color: AppColors.textPrimary,
+                      color: textColor,
                       size: 20,
                     ),
                   ),
@@ -94,12 +99,12 @@ class CustomSearchBar extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.border, width: 1),
+              border: Border.all(color: borderColor, width: 1),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.04),
+                  color: Colors.black.withOpacity(isDark ? 0.3 : 0.04),
                   blurRadius: 10,
                   offset: const Offset(0, 3),
                 ),
@@ -108,9 +113,9 @@ class CustomSearchBar extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                const Icon(
+                Icon(
                   Icons.notifications_none_rounded,
-                  color: AppColors.textPrimary,
+                  color: textColor,
                   size: 24,
                 ),
                 if (hasUnreadNotification)

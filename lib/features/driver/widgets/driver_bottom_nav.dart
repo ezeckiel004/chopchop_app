@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/animations/scale_tap.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 
 class DriverBottomNav extends StatelessWidget {
@@ -18,16 +19,24 @@ class DriverBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardColor = AppColors.card(context);
+    final borderColor = AppColors.borderCol(context);
+
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       height: 66,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardColor,
         borderRadius: BorderRadius.circular(34),
+        border: Border.all(
+          color: isDark ? borderColor : Colors.transparent,
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withOpacity(isDark ? 0.35 : 0.08),
             blurRadius: 20,
             offset: const Offset(0, 6),
           ),
@@ -37,30 +46,34 @@ class DriverBottomNav extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _buildNavItem(
+            context: context,
             index: 0,
             icon: Icons.two_wheeler_outlined,
             activeIcon: Icons.two_wheeler_rounded,
-            label: 'Missions',
+            label: context.tr('nav_missions'),
             badgeCount: activeMissionsCount,
           ),
           _buildNavItem(
+            context: context,
             index: 1,
             icon: Icons.map_outlined,
             activeIcon: Icons.map_rounded,
-            label: 'Carte GPS',
+            label: context.tr('nav_map'),
           ),
           _buildNavItem(
+            context: context,
             index: 2,
             icon: Icons.account_balance_wallet_outlined,
             activeIcon: Icons.account_balance_wallet_rounded,
-            label: 'Gains & Cash',
+            label: context.tr('nav_wallet'),
             badgeCount: cashAlertsCount,
           ),
           _buildNavItem(
+            context: context,
             index: 3,
             icon: Icons.person_outline_rounded,
             activeIcon: Icons.person_rounded,
-            label: 'Profil',
+            label: context.tr('nav_profile'),
           ),
         ],
       ),
@@ -68,6 +81,7 @@ class DriverBottomNav extends StatelessWidget {
   }
 
   Widget _buildNavItem({
+    required BuildContext context,
     required int index,
     required IconData icon,
     required IconData activeIcon,
@@ -75,6 +89,7 @@ class DriverBottomNav extends StatelessWidget {
     int? badgeCount,
   }) {
     final isSelected = currentIndex == index;
+    final unselectedColor = AppColors.subtext(context);
 
     return ScaleTap(
       onTap: () => onTap(index),
@@ -97,7 +112,7 @@ class DriverBottomNav extends StatelessWidget {
               children: [
                 Icon(
                   isSelected ? activeIcon : icon,
-                  color: isSelected ? Colors.white : AppColors.textMuted,
+                  color: isSelected ? Colors.white : unselectedColor,
                   size: 22,
                 ),
                 if (!isSelected && badgeCount != null && badgeCount > 0)
@@ -105,12 +120,14 @@ class DriverBottomNav extends StatelessWidget {
                     top: -5,
                     right: -7,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 2),
                       decoration: BoxDecoration(
                         color: AppColors.primary,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                      constraints:
+                          const BoxConstraints(minWidth: 16, minHeight: 16),
                       child: Text(
                         badgeCount > 9 ? '9+' : '$badgeCount',
                         textAlign: TextAlign.center,

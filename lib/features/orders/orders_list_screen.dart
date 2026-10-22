@@ -6,6 +6,7 @@ import '../../blocs/orders/orders_state.dart';
 import '../../core/animations/page_transitions.dart';
 import '../../core/animations/scale_tap.dart';
 import '../../core/animations/staggered_fade_slide.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/order_model.dart';
@@ -36,18 +37,24 @@ class _OrdersListScreenState extends State<OrdersListScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardColor = AppColors.card(context);
+    final textColor = AppColors.text(context);
+    final subtextColor = AppColors.subtext(context);
+    final borderColor = AppColors.borderCol(context);
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         title: Text(
-          'Mes Commandes',
+          context.tr('orders_title'),
           style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: textColor,
           ),
         ),
         bottom: PreferredSize(
@@ -56,11 +63,12 @@ class _OrdersListScreenState extends State<OrdersListScreen>
             margin: const EdgeInsets.symmetric(horizontal: 20),
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: borderColor),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.04),
+                  color: Colors.black.withOpacity(isDark ? 0.3 : 0.04),
                   blurRadius: 10,
                 ),
               ],
@@ -73,11 +81,12 @@ class _OrdersListScreenState extends State<OrdersListScreen>
               ),
               indicatorSize: TabBarIndicatorSize.tab,
               labelColor: Colors.white,
-              unselectedLabelColor: AppColors.textSecondary,
-              labelStyle: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600),
-              tabs: const [
-                Tab(text: 'En cours'),
-                Tab(text: 'Historique'),
+              unselectedLabelColor: subtextColor,
+              labelStyle:
+                  GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600),
+              tabs: [
+                Tab(text: context.tr('active_orders')),
+                Tab(text: context.tr('past_orders')),
               ],
             ),
           ),
@@ -86,10 +95,14 @@ class _OrdersListScreenState extends State<OrdersListScreen>
       body: BlocBuilder<OrdersBloc, OrdersState>(
         builder: (context, state) {
           final activeOrders = state.orders
-              .where((o) => o.status != OrderStatus.delivered && o.status != OrderStatus.cancelled)
+              .where((o) =>
+                  o.status != OrderStatus.delivered &&
+                  o.status != OrderStatus.cancelled)
               .toList();
           final pastOrders = state.orders
-              .where((o) => o.status == OrderStatus.delivered || o.status == OrderStatus.cancelled)
+              .where((o) =>
+                  o.status == OrderStatus.delivered ||
+                  o.status == OrderStatus.cancelled)
               .toList();
 
           return TabBarView(
@@ -105,6 +118,10 @@ class _OrdersListScreenState extends State<OrdersListScreen>
   }
 
   Widget _buildOrdersList(List<OrderModel> orders, {required bool isActive}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = AppColors.text(context);
+    final subtextColor = AppColors.subtext(context);
+
     if (orders.isEmpty) {
       return Center(
         child: Column(
@@ -114,7 +131,9 @@ class _OrdersListScreenState extends State<OrdersListScreen>
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: AppColors.primaryLight,
+                color: isDark
+                    ? AppColors.primary.withOpacity(0.2)
+                    : AppColors.primaryLight,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -125,11 +144,13 @@ class _OrdersListScreenState extends State<OrdersListScreen>
             ),
             const SizedBox(height: 16),
             Text(
-              isActive ? 'Aucune commande en cours' : 'Aucun historique de commande',
+              isActive
+                  ? 'Aucune commande en cours'
+                  : 'Aucun historique de commande',
               style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                color: textColor,
               ),
             ),
             const SizedBox(height: 6),
@@ -137,7 +158,7 @@ class _OrdersListScreenState extends State<OrdersListScreen>
               'Vos commandes apparaîtront ici dès que vous en passerez.',
               style: GoogleFonts.poppins(
                 fontSize: 12,
-                color: AppColors.textSecondary,
+                color: subtextColor,
               ),
             ),
           ],
@@ -159,15 +180,24 @@ class _OrdersListScreenState extends State<OrdersListScreen>
   }
 
   Widget _buildOrderCard(OrderModel order, {required bool isActive}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardColor = AppColors.card(context);
+    final textColor = AppColors.text(context);
+    final subtextColor = AppColors.subtext(context);
+    final borderColor = AppColors.borderCol(context);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardColor,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark ? borderColor : Colors.transparent,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withOpacity(isDark ? 0.3 : 0.04),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -189,7 +219,7 @@ class _OrdersListScreenState extends State<OrdersListScreen>
                       style: GoogleFonts.poppins(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: textColor,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -197,16 +227,19 @@ class _OrdersListScreenState extends State<OrdersListScreen>
                       Formatters.formatDateTime(order.createdAt),
                       style: GoogleFonts.poppins(
                         fontSize: 11,
-                        color: AppColors.textSecondary,
+                        color: subtextColor,
                       ),
                     ),
                   ],
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: _getStatusBgColor(order.status),
+                  color: isDark
+                      ? AppColors.primary.withOpacity(0.2)
+                      : _getStatusBgColor(order.status),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -214,13 +247,15 @@ class _OrdersListScreenState extends State<OrdersListScreen>
                   style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: _getStatusTextColor(order.status),
+                    color: isDark
+                        ? AppColors.primary
+                        : _getStatusTextColor(order.status),
                   ),
                 ),
               ),
             ],
           ),
-          const Divider(height: 24, color: Color(0xFFF1F1F1)),
+          Divider(height: 24, color: borderColor),
 
           // Items summary
           ...order.items.map((item) => Padding(
@@ -240,7 +275,7 @@ class _OrdersListScreenState extends State<OrdersListScreen>
                         item.dish.name,
                         style: GoogleFonts.poppins(
                           fontSize: 13,
-                          color: AppColors.textPrimary,
+                          color: textColor,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -251,14 +286,14 @@ class _OrdersListScreenState extends State<OrdersListScreen>
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        color: textColor,
                       ),
                     ),
                   ],
                 ),
               )),
 
-          const Divider(height: 20, color: Color(0xFFF1F1F1)),
+          Divider(height: 20, color: borderColor),
 
           // Total and Action button
           Row(
@@ -268,10 +303,10 @@ class _OrdersListScreenState extends State<OrdersListScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Total',
+                    context.tr('total'),
                     style: GoogleFonts.poppins(
                       fontSize: 11,
-                      color: AppColors.textSecondary,
+                      color: subtextColor,
                     ),
                   ),
                   Text(
@@ -279,7 +314,7 @@ class _OrdersListScreenState extends State<OrdersListScreen>
                     style: GoogleFonts.poppins(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: textColor,
                     ),
                   ),
                 ],
@@ -295,7 +330,8 @@ class _OrdersListScreenState extends State<OrdersListScreen>
                     );
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
                       color: AppColors.primary,
                       borderRadius: BorderRadius.circular(20),
@@ -303,10 +339,11 @@ class _OrdersListScreenState extends State<OrdersListScreen>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.navigation_outlined, color: Colors.white, size: 16),
+                        const Icon(Icons.navigation_outlined,
+                            color: Colors.white, size: 16),
                         const SizedBox(width: 6),
                         Text(
-                          'Suivre en direct',
+                          context.tr('order_track'),
                           style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -323,15 +360,19 @@ class _OrdersListScreenState extends State<OrdersListScreen>
                     _showReviewDialog(order);
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
+                      color: isDark
+                          ? AppColors.primary.withOpacity(0.2)
+                          : AppColors.primaryLight,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.star_outline_rounded, color: AppColors.primary, size: 16),
+                        const Icon(Icons.star_outline_rounded,
+                            color: AppColors.primary, size: 16),
                         const SizedBox(width: 4),
                         Text(
                           'Noter la commande',
@@ -360,17 +401,20 @@ class _OrdersListScreenState extends State<OrdersListScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
             'Noter votre repas',
-            style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w700),
+            style:
+                GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w700),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 'Comment était votre commande chez ${order.restaurantName} ?',
-                style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textSecondary),
+                style: GoogleFonts.poppins(
+                    fontSize: 13, color: AppColors.subtext(context)),
               ),
               const SizedBox(height: 16),
               Row(
@@ -378,7 +422,9 @@ class _OrdersListScreenState extends State<OrdersListScreen>
                 children: List.generate(5, (index) {
                   return IconButton(
                     icon: Icon(
-                      index < rating ? Icons.star_rounded : Icons.star_border_rounded,
+                      index < rating
+                          ? Icons.star_rounded
+                          : Icons.star_border_rounded,
                       color: const Color(0xFFFFB800),
                       size: 32,
                     ),
@@ -392,7 +438,8 @@ class _OrdersListScreenState extends State<OrdersListScreen>
                 maxLines: 2,
                 decoration: InputDecoration(
                   hintText: 'Votre avis...',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
               ),
             ],
@@ -400,12 +447,13 @@ class _OrdersListScreenState extends State<OrdersListScreen>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Annuler', style: GoogleFonts.poppins()),
+              child: Text(context.tr('cancel'), style: GoogleFonts.poppins()),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
               onPressed: () {
                 Navigator.pop(ctx);
@@ -413,7 +461,8 @@ class _OrdersListScreenState extends State<OrdersListScreen>
                   const SnackBar(content: Text('Merci pour votre avis !')),
                 );
               },
-              child: Text('Envoyer', style: GoogleFonts.poppins(color: Colors.white)),
+              child: Text(context.tr('confirm'),
+                  style: GoogleFonts.poppins(color: Colors.white)),
             ),
           ],
         ),

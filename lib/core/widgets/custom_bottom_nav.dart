@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../animations/scale_tap.dart';
+import '../localization/app_localizations.dart';
 
 class CustomBottomNav extends StatelessWidget {
   final int currentIndex;
@@ -18,16 +19,24 @@ class CustomBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardColor = AppColors.card(context);
+    final borderColor = AppColors.borderCol(context);
+
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       height: 68,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardColor,
         borderRadius: BorderRadius.circular(36),
+        border: Border.all(
+          color: isDark ? borderColor : Colors.transparent,
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withOpacity(isDark ? 0.35 : 0.08),
             blurRadius: 20,
             offset: const Offset(0, 6),
           ),
@@ -37,36 +46,41 @@ class CustomBottomNav extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _buildNavItem(
+            context: context,
             index: 0,
             icon: Icons.home_outlined,
             activeIcon: Icons.home_rounded,
-            label: 'Accueil',
+            label: context.tr('nav_home'),
           ),
           _buildNavItem(
+            context: context,
             index: 1,
             icon: Icons.storefront_outlined,
             activeIcon: Icons.storefront_rounded,
-            label: 'Explorer',
+            label: context.tr('nav_explore'),
           ),
           _buildNavItem(
+            context: context,
             index: 2,
             icon: Icons.shopping_bag_outlined,
             activeIcon: Icons.shopping_bag_rounded,
-            label: 'Shop',
+            label: context.tr('nav_cart'),
             badgeCount: cartCount,
           ),
           _buildNavItem(
+            context: context,
             index: 3,
             icon: Icons.receipt_long_outlined,
             activeIcon: Icons.receipt_long_rounded,
-            label: 'Orders',
+            label: context.tr('nav_orders'),
             badgeCount: ordersCount,
           ),
           _buildNavItem(
+            context: context,
             index: 4,
             icon: Icons.person_outline_rounded,
             activeIcon: Icons.person_rounded,
-            label: 'Profil',
+            label: context.tr('nav_profile'),
           ),
         ],
       ),
@@ -74,6 +88,7 @@ class CustomBottomNav extends StatelessWidget {
   }
 
   Widget _buildNavItem({
+    required BuildContext context,
     required int index,
     required IconData icon,
     required IconData activeIcon,
@@ -81,6 +96,7 @@ class CustomBottomNav extends StatelessWidget {
     int? badgeCount,
   }) {
     final isSelected = currentIndex == index;
+    final unselectedColor = AppColors.subtext(context);
 
     return ScaleTap(
       onTap: () => onTap(index),
@@ -103,7 +119,7 @@ class CustomBottomNav extends StatelessWidget {
               children: [
                 Icon(
                   isSelected ? activeIcon : icon,
-                  color: isSelected ? Colors.white : AppColors.textMuted,
+                  color: isSelected ? Colors.white : unselectedColor,
                   size: 22,
                 ),
                 if (!isSelected && badgeCount != null && badgeCount > 0)

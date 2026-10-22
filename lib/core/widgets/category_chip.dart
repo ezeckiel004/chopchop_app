@@ -18,6 +18,8 @@ class CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Padding(
       padding: const EdgeInsets.only(right: 12),
       child: ScaleTap(
@@ -26,15 +28,21 @@ class CategoryChip extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.primaryLight : Colors.white,
+            color: isSelected
+                ? (isDark
+                    ? AppColors.primary.withOpacity(0.25)
+                    : AppColors.primaryLight)
+                : AppColors.card(context),
             borderRadius: BorderRadius.circular(30),
             border: Border.all(
-              color: isSelected ? AppColors.primary : AppColors.border,
+              color: isSelected
+                  ? AppColors.primary
+                  : AppColors.borderCol(context),
               width: isSelected ? 1.5 : 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.03),
+                color: Colors.black.withOpacity(isDark ? 0.2 : 0.03),
                 blurRadius: 6,
                 offset: const Offset(0, 2),
               ),
@@ -55,7 +63,8 @@ class CategoryChip extends StatelessWidget {
                   imageUrl: category.imageUrl,
                   fit: BoxFit.cover,
                   errorWidget: (_, __, ___) => Center(
-                    child: Text(category.icon, style: const TextStyle(fontSize: 16)),
+                    child: Text(category.icon,
+                        style: const TextStyle(fontSize: 16)),
                   ),
                 ),
               ),
@@ -65,7 +74,9 @@ class CategoryChip extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                  color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                  color: isSelected
+                      ? AppColors.primary
+                      : AppColors.text(context),
                 ),
               ),
               const SizedBox(width: 4),
